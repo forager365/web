@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeScript Visitor Pattern Example (Robust Version)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        h1, h2 {
+            color: #005a9c;
+        }
+        code {
+            background-color: #f0f0f0;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            font-family: "Courier New", Courier, monospace;
+        }
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .section {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>TypeScript Visitor Pattern Example (Robust Version)</h1>
+    <p>
+        This page demonstrates the <strong>Visitor Design Pattern</strong> using TypeScript.
+        The pattern lets you add new operations to a set of classes without changing the classes themselves.
+    </p>
+    <p>
+        In our example, we have a set of <code>Shape</code> objects (our "Elements").
+        We will create two "Visitors":
+        <code>AreaCalculator</code> and <code>DescriptionGenerator</code>.
+        Each visitor performs a different operation on the shapes.
+    </p>
+
+    <div class="section">
+        <h2>Output</h2>
+        <pre id="output">Running the demonstration...</pre>
+    </div>
+
+    <!-- Note: The 'type="module"' has been removed for maximum compatibility. -->
+    <script>
+        "use strict"; // Enables stricter error checking
+
+        // ===================================================================
+        // 1. The Visitor Interface
+        // Defines a visit method for each concrete element type.
+        // ===================================================================
+        class ShapeVisitor {
+        }
+
+        // ===================================================================
+        // 2. The Element Interface
+        // Defines an 'accept' method that takes a visitor.
+        // ===================================================================
+        class Shape {
+        }
+
+        // ===================================================================
+        // 3. Concrete Elements
+        // These are the data classes. They implement the 'accept' method.
+        // The key is that they call the appropriate method on the visitor
+        // (e.g., visitor.visitCircle(this)). This is called "double dispatch".
+        // ===================================================================
+        class Circle extends Shape {
+            constructor(radius) {
+                super();
+                this.radius = radius;
+            }
+
+            accept(visitor) {
+                visitor.visitCircle(this);
+            }
+        }
+
+        class Square extends Shape {
+            constructor(sideLength) {
+                super();
+                this.sideLength = sideLength;
+            }
+
+            accept(visitor) {
+                visitor.visitSquare(this);
+            }
+        }
+
+        // ===================================================================
+        // 4. Concrete Visitors
+        // These classes contain the actual operations to be performed.
+        // ===================================================================
+
+        // Visitor to calculate the total area of all shapes.
+        class AreaCalculator extends ShapeVisitor {
+            constructor() {
+                super();
+                this.totalArea = 0;
+            }
+
+            visitCircle(circle) {
+                this.totalArea += Math.PI * circle.radius ** 2;
+            }
+
+            visitSquare(square) {
+                this.totalArea += square.sideLength ** 2;
+            }
+
+            getTotalArea() {
+                return this.totalArea;
+            }
+        }
+
+        // Visitor to generate a text description of all shapes.
+        class DescriptionGenerator extends ShapeVisitor {
+            constructor() {
+                super();
+                this.description = 'Shapes in the collection:\n';
+            }
+
+            visitCircle(circle) {
+                this.description += `- A Circle with radius ${circle.radius}.\n`;
+            }
+
+            visitSquare(square) {
+                this.description += `- A Square with side length ${square.sideLength}.\n`;
+            }
+
+            getDescription() {
+                return this.description;
+            }
+        }
+
+        // ===================================================================
+        // 5. Client Code
+        // This is where we set up our objects and use the visitors.
+        // ===================================================================
+
+        function runDemo() {
+            const outputElement = document.getElementById('output');
+            if (!outputElement) {
+                console.error("Output element not found!");
+                return;
+            }
+
+            try {
+                // Create a collection of shapes (our "Object Structure").
+                const shapes = [
+                    new Circle(5),
+                    new Square(10),
+                    new Circle(2)
+                ];
+
+                let outputText = '';
+
+                // --- Using the AreaCalculator Visitor ---
+                const areaCalculator = new AreaCalculator();
+                for (const shape of shapes) {
+                    shape.accept(areaCalculator);
+                }
+                outputText += `--- Area Calculation ---\n`;
+                outputText += `Total area of all shapes: ${areaCalculator.getTotalArea().toFixed(2)}\n\n`;
+
+                // --- Using the DescriptionGenerator Visitor ---
+                const descriptionGenerator = new DescriptionGenerator();
+                for (const shape of shapes) {
+                    shape.accept(descriptionGenerator);
+                }
+                outputText += `--- Description Generation ---\n`;
+                outputText += descriptionGenerator.getDescription();
+
+                // Display the final output on the page
+                outputElement.textContent = outputText;
+
+            } catch (error) {
+                // If any error occurs, display it on the page and in the console.
+                console.error("An error occurred during the demonstration:", error);
+                outputElement.style.color = 'red';
+                outputElement.textContent = `An error occurred!\n\n${error.message}\n\nPlease check the browser's developer console (F12) for more details.`;
+            }
+        }
+
+        // Run the demonstration when the script loads.
+        runDemo();
+
+    </script>
+
+</body>
+</html>
